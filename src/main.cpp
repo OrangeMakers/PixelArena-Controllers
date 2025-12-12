@@ -2,14 +2,22 @@
  * ESP32 D1 Mini BLE Keyboard Game Controller
  * 
  * This firmware turns an ESP32 D1 Mini into a BLE HID keyboard for gaming.
- * Configure which device (1, 2, or 3) by editing config.h
+ * Configure which device (1, 2, or 3) by uncommenting the appropriate DEVICE_X in config.h
+ * 
+ * Hardware:
+ * - ESP32 D1 Mini (Wemos)
+ * - 5 push buttons (4 directional + 1 action)
+ * 
+ * Pin Layout:
+ * - GPIO26, 18, 19, 23: D-pad (UP, LEFT, DOWN, RIGHT) - 4 consecutive pins on left side
+ * - GPIO5: Action button
  * 
  * Features:
  * - BLE HID keyboard emulation
- * - 8 configurable buttons
- * - Optional analog joystick support
- * - Low latency input
- * - Multiple device support (up to 3 controllers)
+ * - 5 buttons (4 directional + 1 action)
+ * - Low latency input with debouncing
+ * - Support for up to 3 independent controllers with unique key mappings
+ * - Auto-reconnect on power cycle
  */
 
 #include <Arduino.h>
