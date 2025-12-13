@@ -9,7 +9,10 @@
  * - 5 push buttons (4 directional + 1 action)
  * 
  * Pin Layout:
- * - GPIO26, 18, 19, 23: D-pad (UP, LEFT, DOWN, RIGHT)
+ * - GPIO26: LEFT button
+ * - GPIO18: UP button
+ * - GPIO19: DOWN button
+ * - GPIO23: RIGHT button
  * - GPIO5: Action button
  * 
  * Features:

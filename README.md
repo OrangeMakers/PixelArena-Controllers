@@ -29,10 +29,10 @@ Each ESP32 D1 Mini uses 5 GPIO pins total:
 **Left Side (D-Pad) - 4 consecutive pins:**
 | Button | GPIO Pin | Physical Position |
 |--------|----------|-------------------|
-| UP (W)    | GPIO 26  | Top               |
-| LEFT (A)  | GPIO 18  | Second            |
-| DOWN (S)  | GPIO 19  | Third             |
-| RIGHT (D) | GPIO 23  | Fourth            |
+| UP       | GPIO 26  | Top               |
+| LEFT     | GPIO 18  | Second            |
+| DOWN     | GPIO 19  | Third             |
+| RIGHT    | GPIO 23  | Fourth            |
 
 **Action Button:**
 | Button | GPIO Pin | Physical Position |
@@ -50,30 +50,30 @@ Each ESP32 D1 Mini uses 5 GPIO pins total:
 | Function | GPIO Pin | Device 1 Key | Device 2 Key | Device 3 Key |
 |----------|----------|--------------|--------------|-------------|
 | **LEFT SIDE (D-Pad)** | | | | |
-| UP       | GPIO 26  | W            | T            | J           |
-| LEFT     | GPIO 18  | A            | F            | I           |
+| LEFT     | GPIO 26  | A            | F            | J           |
+| UP       | GPIO 18  | W            | T            | I           |
 | DOWN     | GPIO 19  | S            | G            | K           |
 | RIGHT    | GPIO 23  | D            | H            | L           |
 | **ACTION BUTTON** | | | | |
 | ACTION   | GPIO 5   | 1            | 2            | 3           |
 
 ### Device Names (BLE)
-- **Device 1**: "ESP32 Game Pad 1" - WASD Layout (Player 1)
-- **Device 2**: "ESP32 Game Pad 2" - TFGH Layout (Player 2)
-- **Device 3**: "ESP32 Game Pad 3" - IJKL Layout (Player 3)
+- **Device 1**: "PixelArena-P1" - Player 1
+- **Device 2**: "PixelArena-P2" - Player 2
+- **Device 3 (default)**: "PixelArena-Mstr" - Game Master
 
 ### Key Mapping Details
 
-**Device 1 (WASD Layout - Player 1)**
-- D-Pad: W/A/S/D
+**Device 1 (Player 1)**
+- D-Pad: A (left), W (up), S (down), D (right)
 - Action: 1
 
-**Device 2 (TFGH Layout - Player 2)**
-- D-Pad: T/F/G/H
+**Device 2 (Player 2)**
+- D-Pad: F (left), T (up), G (down), H (right)
 - Action: 2
 
-**Device 3 (IJKL Layout - Player 3)**
-- D-Pad: I/J/K/L
+**Device 3 (Game Master - default)**
+- D-Pad: J (left), I (up), K (down), L (right)
 - Action: 3
 
 ## Setup Instructions
@@ -107,16 +107,16 @@ Watch the serial monitor to confirm detected role:
 ```
 === ESP32 BLE Game Controller Boot ===
 Detecting controller role...
->>> PLAYER 1 DETECTED (WASD + 1)
+>>> PLAYER 1 DETECTED
 Device ID: 1
-BLE Name: ESP32 Game Pad 1
+BLE Name: PixelArena-P1
 ```
 
 ### 3. Connect to Your Device
 
 1. Power on the ESP32
 2. On your computer/console, open Bluetooth settings
-3. Look for "ESP32 Game Pad 1", "ESP32 Game Pad 2", or "ESP32 Game Pad 3"
+3. Look for "PixelArena-P1", "PixelArena-P2", or "PixelArena-Mstr"
 4. Pair the device (no PIN required)
 5. The controller is ready to use!
 

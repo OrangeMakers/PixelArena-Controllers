@@ -24,7 +24,7 @@ Windows BLE HID driver sometimes enters a "confused" state where it:
 
 1. **Unpair ALL ESP32 devices** from Windows:
    - Settings → Bluetooth & Devices
-   - Remove all "ESP32 Game Pad" or "ESP32 Game Master" devices
+   - Remove all "PixelArena-P1", "PixelArena-P2", or "PixelArena-Mstr" devices
    - Restart your computer
 
 2. **Clear Bluetooth cache** (if issue persists):
