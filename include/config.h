@@ -30,11 +30,11 @@
 
 // ============================================================================
 // DEVICE ID CONFIGURATION
-// Uncomment ONLY ONE of these defines to set which device this ESP32 is
+// Uncomment ONE of these defines for Player controllers, or leave all commented for Game Master
 // ============================================================================
-// #define DEVICE_1  // Uncomment for first controller (WASD + 1)
-// #define DEVICE_2  // Uncomment for second controller (TFGH + 2)
-#define DEVICE_3  // Uncomment for third controller (IJKL + 3)
+// #define DEVICE_1  // Uncomment for Player 1 (WASD + 1)
+// #define DEVICE_2  // Uncomment for Player 2 (TFGH + 2)
+// Default (nothing defined): Game Master (IJKL + 3)
 
 // ============================================================================
 // BLE DEVICE NAMES (Auto-configured based on device ID)
@@ -42,17 +42,14 @@
 
 // BLE Device Names
 #ifdef DEVICE_1
-    #define BLE_DEVICE_NAME "ESP32 Game Pad 1"
+    #define BLE_DEVICE_NAME "PixelArena-P1"
     #define DEVICE_ID 1
 #elif defined(DEVICE_2)
-    #define BLE_DEVICE_NAME "ESP32 Game Pad 2"
+    #define BLE_DEVICE_NAME "PixelArena-P2"
     #define DEVICE_ID 2
-#elif defined(DEVICE_3)
-    #define BLE_DEVICE_NAME "ESP32 Game Pad 3"
-    #define DEVICE_ID 3
 #else
-    #define BLE_DEVICE_NAME "ESP32 Game Pad"
-    #define DEVICE_ID 0
+    #define BLE_DEVICE_NAME "PixelArena-Mstr"
+    #define DEVICE_ID 3
 #endif
 
 // ============================================================================
@@ -78,32 +75,25 @@
 
 #ifdef DEVICE_1
     // Player 1: WASD layout + Action key '1'
-    #define KEY_UP     'w'
+    #define KEY_UP     'a'
     #define KEY_DOWN   's'
-    #define KEY_LEFT   'a'
+    #define KEY_LEFT   'w'
     #define KEY_RIGHT  'd'
     #define KEY_ACTION '1'
 #elif defined(DEVICE_2)
     // Player 2: TFGH layout + Action key '2'
-    #define KEY_UP     't'
+    #define KEY_UP     'f'
     #define KEY_DOWN   'g'
-    #define KEY_LEFT   'f'
+    #define KEY_LEFT   't'
     #define KEY_RIGHT  'h'
     #define KEY_ACTION '2'
-#elif defined(DEVICE_3)
-    // Player 3: IJKL layout + Action key '3'
+#else
+    // Game Master (default): IJKL layout + Action key '3'
     #define KEY_UP     'j'
     #define KEY_DOWN   'k'
     #define KEY_LEFT   'i'
     #define KEY_RIGHT  'l'
     #define KEY_ACTION '3'
-#else
-    // Default (no device defined): WASD layout + Action key '1'
-    #define KEY_UP     'w'
-    #define KEY_DOWN   's'
-    #define KEY_LEFT   'a'
-    #define KEY_RIGHT  'd'
-    #define KEY_ACTION '1'
 #endif
 
 #endif // CONFIG_H
