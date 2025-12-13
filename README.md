@@ -4,10 +4,11 @@ This PlatformIO project turns ESP32 D1 Mini modules into BLE HID keyboards for g
 
 ## Features
 
+- **🎯 Automatic Role Detection**: Same firmware for all controllers - role detected at boot!
 - **BLE HID Keyboard Emulation**: Works with any device that supports Bluetooth keyboards
-- **Multiple Controllers**: Support for up to 3 independent controllers
+- **Multiple Controllers**: Support for up to 3 independent controllers (2 players + 1 game master)
 - **Low Latency**: Optimized for gaming with minimal input delay
-- **Customizable Key Mappings**: Easy configuration for different games
+- **Easy Setup**: No need to recompile - just press button during boot
 - **5 Buttons per Controller**: D-pad (up/down/left/right) + 1 Action button
 - **Simple Design**: Minimal button layout, easy to wire and use
 
@@ -42,21 +43,23 @@ Each ESP32 D1 Mini uses 5 GPIO pins total:
 
 ## Key Mappings Overview - All 3 Controllers
 
+**All controllers use the SAME firmware!** Role is auto-detected at boot.
+
 ### Complete Pin and Key Assignment Table
 
 | Function | GPIO Pin | Device 1 Key | Device 2 Key | Device 3 Key |
 |----------|----------|--------------|--------------|-------------|
 | **LEFT SIDE (D-Pad)** | | | | |
-| UP       | GPIO 26  | W            | ↑ (Up Arrow) | I           |
-| LEFT     | GPIO 18  | A            | ← (Left Arrow) | J         |
-| DOWN     | GPIO 19  | S            | ↓ (Down Arrow) | K         |
-| RIGHT    | GPIO 23  | D            | → (Right Arrow) | L        |
+| UP       | GPIO 26  | W            | T            | J           |
+| LEFT     | GPIO 18  | A            | F            | I           |
+| DOWN     | GPIO 19  | S            | G            | K           |
+| RIGHT    | GPIO 23  | D            | H            | L           |
 | **ACTION BUTTON** | | | | |
 | ACTION   | GPIO 5   | 1            | 2            | 3           |
 
 ### Device Names (BLE)
 - **Device 1**: "ESP32 Game Pad 1" - WASD Layout (Player 1)
-- **Device 2**: "ESP32 Game Pad 2" - Arrow Keys (Player 2)
+- **Device 2**: "ESP32 Game Pad 2" - TFGH Layout (Player 2)
 - **Device 3**: "ESP32 Game Pad 3" - IJKL Layout (Player 3)
 
 ### Key Mapping Details
@@ -65,8 +68,8 @@ Each ESP32 D1 Mini uses 5 GPIO pins total:
 - D-Pad: W/A/S/D
 - Action: 1
 
-**Device 2 (Arrow Keys - Player 2)**
-- D-Pad: Arrow Keys (↑←↓→)
+**Device 2 (TFGH Layout - Player 2)**
+- D-Pad: T/F/G/H
 - Action: 2
 
 **Device 3 (IJKL Layout - Player 3)**
@@ -75,22 +78,11 @@ Each ESP32 D1 Mini uses 5 GPIO pins total:
 
 ## Setup Instructions
 
-### 1. Configure Device ID
+### 1. Upload Firmware (Same for All Controllers!)
 
-Before uploading to each ESP32, edit `include/config.h` and uncomment the appropriate device:
+**The same firmware works for all controllers!** No need to edit any files.
 
-```cpp
-// For first controller:
-#define DEVICE_1
-
-// For second controller:
-// #define DEVICE_2
-
-// For third controller:
-// #define DEVICE_3
-```
-
-### 2. Build and Upload
+Upload to all your ESP32 modules:
 
 ```bash
 # Open project in PlatformIO
@@ -101,6 +93,23 @@ pio run --target upload
 
 # Monitor serial output
 pio device monitor
+```
+
+### 2. Set Controller Role at Boot
+
+**Each ESP32 detects its role automatically based on button press during boot:**
+
+1. **For Player 1**: Press and hold **LEFT button** (GPIO18) while powering on
+2. **For Player 2**: Press and hold **RIGHT button** (GPIO23) while powering on  
+3. **For Game Master**: Power on **without pressing any button**
+
+Watch the serial monitor to confirm detected role:
+```
+=== ESP32 BLE Game Controller Boot ===
+Detecting controller role...
+>>> PLAYER 1 DETECTED (WASD + 1)
+Device ID: 1
+BLE Name: ESP32 Game Pad 1
 ```
 
 ### 3. Connect to Your Device

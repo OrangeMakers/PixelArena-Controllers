@@ -9,7 +9,7 @@
  * - 5 push buttons (4 directional + 1 action)
  * 
  * Pin Layout:
- * - GPIO26, 18, 19, 23: D-pad (UP, LEFT, DOWN, RIGHT) - 4 consecutive pins on left side
+ * - GPIO26, 18, 19, 23: D-pad (UP, LEFT, DOWN, RIGHT)
  * - GPIO5: Action button
  * 
  * Features:
@@ -17,7 +17,6 @@
  * - 5 buttons (4 directional + 1 action)
  * - Low latency input with debouncing
  * - Support for up to 3 independent controllers with unique key mappings
- * - Auto-reconnect on power cycle
  */
 
 #include <Arduino.h>

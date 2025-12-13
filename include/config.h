@@ -4,21 +4,28 @@
 /*
  * Configuration file for ESP32 D1 Mini BLE Game Controller
  * 
+ * AUTOMATIC ROLE DETECTION AT BOOT:
+ * The controller automatically detects its role based on button press during boot:
+ * 
+ *   No button pressed    → Game Master (IJKL + 3)
+ *   LEFT button pressed  → Player 1 (WASD + 1)
+ *   RIGHT button pressed → Player 2 (TFGH + 2)
+ * 
  * Pin Assignments:
  * Left side (4 consecutive pins):
- *   GPIO26 - UP (W / Arrow Up / I)
- *   GPIO18 - LEFT (A / Arrow Left / J)
- *   GPIO19 - DOWN (S / Arrow Down / K)
- *   GPIO23 - RIGHT (D / Arrow Right / L)
+ *   GPIO26 - UP (W / T / J)
+ *   GPIO18 - LEFT (A / F / I) - Also boot detection for Player 1
+ *   GPIO19 - DOWN (S / G / K)
+ *   GPIO23 - RIGHT (D / H / L) - Also boot detection for Player 2
  * 
  * Action button:
  *   GPIO5 - ACTION (1 / 2 / 3)
  * 
- * Instructions:
- * 1. Uncomment ONE device define below (DEVICE_1, DEVICE_2, or DEVICE_3)
- * 2. Build and upload firmware
- * 3. Each device will have unique BLE name and key mappings
- * 4. Repeat for each of the 3 controllers with different device IDs
+ * Setup Instructions:
+ * 1. Upload the SAME firmware to all ESP32 modules
+ * 2. On boot, press and hold LEFT for Player 1, RIGHT for Player 2, or nothing for Game Master
+ * 3. Watch serial monitor for confirmation of detected role
+ * 4. Controller will advertise with appropriate BLE name
  */
 
 // ============================================================================
@@ -26,8 +33,8 @@
 // Uncomment ONLY ONE of these defines to set which device this ESP32 is
 // ============================================================================
 // #define DEVICE_1  // Uncomment for first controller (WASD + 1)
-// #define DEVICE_2  // Uncomment for second controller (Arrows + 2)
-// #define DEVICE_3  // Uncomment for third controller (IJKL + 3)
+// #define DEVICE_2  // Uncomment for second controller (TFGH + 2)
+#define DEVICE_3  // Uncomment for third controller (IJKL + 3)
 
 // ============================================================================
 // BLE DEVICE NAMES (Auto-configured based on device ID)
@@ -77,17 +84,17 @@
     #define KEY_RIGHT  'd'
     #define KEY_ACTION '1'
 #elif defined(DEVICE_2)
-    // Player 2: Arrow keys + Action key '2'
-    #define KEY_UP     KEY_UP_ARROW
-    #define KEY_DOWN   KEY_DOWN_ARROW
-    #define KEY_LEFT   KEY_LEFT_ARROW
-    #define KEY_RIGHT  KEY_RIGHT_ARROW
+    // Player 2: TFGH layout + Action key '2'
+    #define KEY_UP     't'
+    #define KEY_DOWN   'g'
+    #define KEY_LEFT   'f'
+    #define KEY_RIGHT  'h'
     #define KEY_ACTION '2'
 #elif defined(DEVICE_3)
     // Player 3: IJKL layout + Action key '3'
-    #define KEY_UP     'i'
+    #define KEY_UP     'j'
     #define KEY_DOWN   'k'
-    #define KEY_LEFT   'j'
+    #define KEY_LEFT   'i'
     #define KEY_RIGHT  'l'
     #define KEY_ACTION '3'
 #else
