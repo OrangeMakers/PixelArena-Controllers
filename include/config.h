@@ -4,16 +4,13 @@
 /*
  * Configuration file for ESP32 D1 Mini BLE Game Controller
  * 
- * AUTOMATIC ROLE DETECTION AT BOOT:
- * The controller automatically detects its role based on button press during boot:
- * 
- *   No button pressed    → Game Master (IJKL + 3)
- *   LEFT button pressed  → Player 1 (WASD + 1)
- *   RIGHT button pressed → Player 2 (TFGH + 2)
+ * DEVICE SELECTION:
+ * Uncomment DEVICE_1 or DEVICE_2 for player controllers, or leave undefined for Master.
+ * Each device has unique key mappings and BLE name.
  * 
  * Pin Assignments (physical order: Left, Up, Down, Right, Action):
  * Left side (4 consecutive pins):
- *   GPIO26 - LEFT (A / F / J) - First pin
+ *   GPIO26 - LEFT (A / F / J) - First pin [RTC GPIO - can wake from deep sleep]
  *   GPIO18 - UP (W / T / I) - Second pin
  *   GPIO19 - DOWN (S / G / K) - Third pin
  *   GPIO23 - RIGHT (D / H / L) - Fourth pin
@@ -21,11 +18,22 @@
  * Action button:
  *   GPIO5 - ACTION (1 / 2 / 3)
  * 
+ * Key Mappings:
+ *   Player 1 (DEVICE_1): WASD + 1 → BLE: "PixelArena-P1"
+ *   Player 2 (DEVICE_2): TFGH + 2 → BLE: "PixelArena-P2"
+ *   Master (default):    IJKL + 3 → BLE: "PixelArena-Mstr"
+ * 
+ * Deep Sleep:
+ *   - Automatically enters after 10 minutes of inactivity
+ *   - Only GPIO26 (LEFT button) can wake from deep sleep (RTC GPIO limitation)
+ *   - Power consumption: ~100mA active, ~10µA deep sleep
+ *   - BLE pairing preserved across sleep/wake cycles
+ * 
  * Setup Instructions:
- * 1. Upload the firmware to ESP32 modules
- * 2. Edit config.h to select device (DEVICE_1, DEVICE_2, or leave undefined for Master)
- * 3. Rebuild and upload with selected device configuration
- * 4. Controller will advertise with appropriate BLE name
+ * 1. Edit this file to uncomment DEVICE_1 or DEVICE_2 (or leave for Master)
+ * 2. Upload firmware: pio run --target upload
+ * 3. Pair via Bluetooth on your device
+ * 4. Controller ready to use - auto-sleeps after 10min idle
  */
 
 // ============================================================================
@@ -33,7 +41,7 @@
 // Uncomment ONE of these defines for Player controllers, or leave all commented for Game Master
 // ============================================================================
 // #define DEVICE_1  // Uncomment for Player 1 (WASD + 1)
-// #define DEVICE_2  // Uncomment for Player 2 (TFGH + 2)
+#define DEVICE_2  // Uncomment for Player 2 (TFGH + 2)
 // Default (nothing defined): Game Master (IJKL + 3)
 
 // ============================================================================
@@ -67,6 +75,24 @@
 
 // Debounce delay in milliseconds
 #define DEBOUNCE_DELAY 50
+
+// ============================================================================
+// DEEP SLEEP CONFIGURATION
+// ============================================================================
+// Deep sleep automatically activates after inactivity timeout to save battery.
+// Power consumption: Active ~100mA, Deep sleep ~10µA (1000x reduction)
+// 
+// Wakeup: Only GPIO26 (LEFT button) is RTC-capable on standard ESP32.
+// Pressing LEFT button will wake the device and re-establish BLE connection.
+// 
+// Timeout: 10 minutes (production) - change to 30 seconds for testing if needed
+// #define SLEEP_TIMEOUT_MS (30 * 1000)  // 30 seconds for testing
+#define SLEEP_TIMEOUT_MS (10 * 60 * 1000)  // 10 minutes for production
+
+// Wakeup configuration - Only GPIO26 is RTC GPIO on standard ESP32
+// EXT0 wakeup method is used for reliable single-pin wakeup
+// Other pins (18, 19, 23, 5) are NOT RTC GPIOs and cannot wake from deep sleep
+#define WAKEUP_PIN_MASK (1ULL << GPIO_NUM_26)
 
 // ============================================================================
 // KEY MAPPINGS (Auto-configured based on device ID)

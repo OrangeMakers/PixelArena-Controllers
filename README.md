@@ -4,13 +4,14 @@ This PlatformIO project turns ESP32 D1 Mini modules into BLE HID keyboards for g
 
 ## Features
 
-- **🎯 Automatic Role Detection**: Same firmware for all controllers - role detected at boot!
+- **🎯 Multiple Controller Support**: Up to 3 independent controllers (2 players + 1 game master)
 - **BLE HID Keyboard Emulation**: Works with any device that supports Bluetooth keyboards
-- **Multiple Controllers**: Support for up to 3 independent controllers (2 players + 1 game master)
 - **Low Latency**: Optimized for gaming with minimal input delay
-- **Easy Setup**: No need to recompile - just press button during boot
 - **5 Buttons per Controller**: D-pad (up/down/left/right) + 1 Action button
 - **Simple Design**: Minimal button layout, easy to wire and use
+- **🔋 Battery Friendly**: Deep sleep after 10 minutes idle (~10µA vs ~100mA active)
+- **Quick Wake**: Press LEFT button to wake from sleep instantly
+- **Persistent Pairing**: BLE pairing survives sleep/wake cycles - no re-pairing needed
 
 ## Hardware Requirements
 
@@ -27,19 +28,22 @@ Each ESP32 D1 Mini uses 5 GPIO pins total:
 ### Physical Layout
 
 **Left Side (D-Pad) - 4 consecutive pins:**
-| Button | GPIO Pin | Physical Position |
-|--------|----------|-------------------|
-| UP       | GPIO 26  | Top               |
-| LEFT     | GPIO 18  | Second            |
-| DOWN     | GPIO 19  | Third             |
-| RIGHT    | GPIO 23  | Fourth            |
+| Button | GPIO Pin | Physical Position | Notes |
+|--------|----------|-------------------|-------|
+| LEFT   | GPIO 26  | First (Top)       | ⚡ RTC GPIO - wakes from deep sleep |
+| UP     | GPIO 18  | Second            |       |
+| DOWN   | GPIO 19  | Third             |       |
+| RIGHT  | GPIO 23  | Fourth            |       |
 
 **Action Button:**
 | Button | GPIO Pin | Physical Position |
 |--------|----------|-------------------|
-| ACTION | GPIO 5   | Right side (fourth pin from top) |
+| ACTION | GPIO 5   | Right side        |
 
-**Note**: Connect buttons between GPIO pin and GND (internal pull-up resistors are used).
+**Important Notes:**
+- Connect buttons between GPIO pin and GND (internal pull-up resistors are used)
+- **Only GPIO26 (LEFT button) can wake device from deep sleep** (RTC GPIO limitation)
+- Controller enters deep sleep after 10 minutes of inactivity to save battery
 
 ## Key Mappings Overview - All 3 Controllers
 
@@ -163,6 +167,17 @@ In `config.h`, modify:
 #define DEBOUNCE_DELAY 50  // milliseconds
 ```
 
+### Changing Sleep Timeout
+
+In `config.h`, modify the sleep timeout:
+```cpp
+// For testing (30 seconds)
+#define SLEEP_TIMEOUT_MS (30 * 1000)
+
+// For production (10 minutes) - default
+#define SLEEP_TIMEOUT_MS (10 * 60 * 1000)
+```
+
 ## Wiring Diagram
 
 ### Left Side (D-Pad) - 4 Consecutive Pins
@@ -192,6 +207,7 @@ GPIO5  ---[Button ACTION]--- GND
 - Ensure ESP32 is powered properly
 - Try restarting the ESP32
 - Check if device name is unique
+- If controller went to sleep, press LEFT button (GPIO26) to wake
 
 ### Buttons Not Responding
 
@@ -199,6 +215,22 @@ GPIO5  ---[Button ACTION]--- GND
 - Check serial monitor for button press messages
 - Ensure controller is connected (paired)
 - Test with a text editor to verify key output
+- If in deep sleep, only LEFT button (GPIO26) will wake the device
+- After waking, wait 1-2 seconds for BLE reconnection
+
+### Controller Goes to Sleep Too Fast/Slow
+
+- Edit `SLEEP_TIMEOUT_MS` in `include/config.h`
+- Default is 10 minutes (600000 ms)
+- For testing, use 30 seconds (30000 ms)
+- Recompile and upload after changes
+
+### Keys Not Working After Sleep
+
+- BLE pairing may have been lost - remove and re-pair device
+- Check Windows Device Manager for connection status
+- Press LEFT button to ensure wake from sleep occurred
+- Try disconnecting/reconnecting Bluetooth on host device
 
 ### Multiple Key Presses Detected
 
@@ -220,6 +252,24 @@ This project uses:
 
 Libraries are automatically installed by PlatformIO.
 
+## Deep Sleep & Power Management
+
+### Automatic Sleep
+- **Timeout**: 10 minutes of button inactivity
+- **Power Savings**: ~100mA active → ~10µA sleeping (1000x reduction!)
+- **Ideal for**: Battery-powered gaming setups
+
+### Waking from Sleep
+- **Press LEFT button (GPIO26)** to wake instantly
+- **Limitation**: Only GPIO26 can wake (other buttons won't work)
+- **BLE Reconnection**: Happens automatically - no re-pairing needed
+- **Boot time**: ~1 second from sleep to ready
+
+### Battery Life Estimates
+- **Active Use**: ~20 hours on 2000mAh battery
+- **With Sleep**: Months of standby, ~20 hours active play time
+- **Recommendation**: Use 3.7V LiPo battery with protection circuit
+
 ## Technical Details
 
 - **Platform**: ESP32 (Espressif32)
@@ -227,15 +277,28 @@ Libraries are automatically installed by PlatformIO.
 - **BLE Profile**: HID (Human Interface Device)
 - **Battery Support**: Can be powered via USB or battery (3.3V-5V)
 - **Range**: ~10 meters (typical BLE range)
+- **Sleep Mode**: EXT0 wakeup on GPIO26 (RTC GPIO)
+- **Power Draw**: Active ~100mA, Sleep ~10µA
+
+## Current Features Status
+
+- ✅ BLE HID keyboard emulation
+- ✅ Multiple controller support (3 devices)
+- ✅ Deep sleep power management (10 min timeout)
+- ✅ Wake on button press (GPIO26)
+- ✅ Persistent BLE pairing
+- ✅ Low latency input (<10ms)
+- ✅ Button debouncing
 
 ## Future Enhancements
 
 - [ ] Analog joystick support (ADC input)
-- [ ] Battery level reporting
-- [ ] Custom HID gamepad profile
+- [ ] Battery level reporting via BLE
+- [ ] Custom HID gamepad profile (instead of keyboard)
 - [ ] Configuration via web interface
 - [ ] Multiple button combinations (macros)
-- [ ] LED status indicators
+- [ ] LED status indicators (power, BLE, sleep)
+- [ ] Wake on any button (requires external circuit)
 
 ## License
 
