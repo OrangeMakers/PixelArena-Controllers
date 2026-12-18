@@ -62,9 +62,11 @@ Controller role is selected at compile time in `include/config.h`.
 | ACTION   | GPIO 5   | 1            | 2            | 3           |
 
 ### Device Names (BLE)
-- **Device 1**: "PixelArena-P1" - Player 1
-- **Device 2**: "PixelArena-P2" - Player 2
-- **Device 3 (default)**: "PixelArena-Mstr" - Game Master
+- **Device 1**: "PixelArena-P1-XX" - Player 1
+- **Device 2**: "PixelArena-P2-XX" - Player 2
+- **Device 3 (default)**: "PixelArena-Ms-XX" - Game Master
+
+`XX` is an automatic 2-hex suffix derived from the ESP32 chip ID. This makes BLE names less predictable while staying inside the 15-character BLE name limit.
 
 ### Key Mapping Details
 
@@ -111,7 +113,7 @@ Repeat this step for each controller, changing `DEVICE_1` / `DEVICE_2` between u
 
 1. Power on the ESP32
 2. On your computer/console, open Bluetooth settings
-3. Look for "PixelArena-P1", "PixelArena-P2", or "PixelArena-Mstr"
+3. Look for "PixelArena-P1-XX", "PixelArena-P2-XX", or "PixelArena-Ms-XX"
 4. Pair the device (no PIN required)
 5. The controller is ready to use!
 
@@ -168,6 +170,16 @@ In `config.h`, modify the sleep timeout:
 // For production (10 minutes) - default
 #define SLEEP_TIMEOUT_MS (10 * 60 * 1000)
 ```
+
+### Pairing Window Hardening
+
+If the controller has never connected after boot, it stops advertising after a pairing window and enters deep sleep:
+
+```cpp
+#define PAIRING_WINDOW_MS (2 * 60 * 1000)  // 2 minutes
+```
+
+Set `PAIRING_WINDOW_MS` to `0` to disable this behavior.
 
 ## Wiring Diagram
 
@@ -255,6 +267,7 @@ Libraries are automatically installed by PlatformIO.
 - **Limitation**: Only GPIO26 can wake (other buttons won't work)
 - **BLE Reconnection**: Happens automatically - no re-pairing needed
 - **Boot time**: ~1 second from sleep to ready
+- **Pairing Window**: If never connected after boot, advertising closes after 2 minutes
 
 ### Battery Life Estimates
 - **Active Use**: ~20 hours on 2000mAh battery
@@ -275,7 +288,14 @@ Libraries are automatically installed by PlatformIO.
 
 - This firmware behaves as a BLE keyboard and sends configured keystrokes to the currently focused app on a paired host.
 - The project source does not include Wi-Fi networking or telemetry/data-collection logic.
-- Keep unique BLE names per controller to avoid pairing confusion.
+- BLE names include an automatic per-device suffix (XX) to reduce predictability.
+- Pairing surface is reduced by a first-boot pairing window (`PAIRING_WINDOW_MS`).
+- The BLE library configures Secure Connections + bonding internally; some hosts may still present a no-PIN flow for HID keyboards.
+
+## Project Quality Automation
+
+- CI build workflow: [.github/workflows/ci.yml](.github/workflows/ci.yml)
+- Code scanning workflow (CodeQL): [.github/workflows/codeql.yml](.github/workflows/codeql.yml)
 
 ## Current Features Status
 

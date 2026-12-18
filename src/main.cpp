@@ -27,6 +27,7 @@
 
 #include <Arduino.h>
 #include <BleKeyboard.h>
+#include <string>
 #include "esp_sleep.h"
 #include "config.h"
 
@@ -35,6 +36,8 @@ BleKeyboard bleKeyboard(BLE_DEVICE_NAME, "ESP32 Controllers", 100);
 
 // Deep sleep management
 unsigned long lastActivityTime = 0;
+bool hasEverConnected = false;
+std::string runtimeBleName;
 
 // Button state tracking
 struct Button {
@@ -67,8 +70,27 @@ void setup() {
     
     Serial.print("Device ID: ");
     Serial.println(DEVICE_ID);
-    Serial.print("Device Name: ");
-    Serial.println(BLE_DEVICE_NAME);
+
+#if RANDOMIZE_BLE_NAME
+    // Add a short per-device suffix so names are less predictable in public spaces.
+    uint8_t suffix = static_cast<uint8_t>(ESP.getEfuseMac() & 0xFF);
+    char suffixHex[3];
+    snprintf(suffixHex, sizeof(suffixHex), "%02X", suffix);
+
+    std::string baseName = BLE_DEVICE_NAME;
+    const size_t maxBaseLen = 15 - 1 - 2;  // 15 char BLE limit minus "-XX"
+    if (baseName.length() > maxBaseLen) {
+        baseName = baseName.substr(0, maxBaseLen);
+    }
+
+    runtimeBleName = baseName + "-" + suffixHex;
+    bleKeyboard.setName(runtimeBleName);
+#else
+    runtimeBleName = BLE_DEVICE_NAME;
+#endif
+
+    Serial.print("BLE Name: ");
+    Serial.println(runtimeBleName.c_str());
     
     // Initialize all button pins as INPUT_PULLUP
     for (int i = 0; i < numButtons; i++) {
@@ -139,6 +161,29 @@ void enterDeepSleep() {
 }
 
 void loop() {
+    static bool wasConnected = false;
+    bool connected = bleKeyboard.isConnected();
+
+    if (connected && !wasConnected) {
+        hasEverConnected = true;
+        lastActivityTime = millis();
+        Serial.print("[");
+        Serial.print(millis());
+        Serial.println("] BLE connected");
+    } else if (!connected && wasConnected) {
+        Serial.print("[");
+        Serial.print(millis());
+        Serial.println("] BLE disconnected");
+    }
+    wasConnected = connected;
+
+    // Reduce open pairing surface: if never connected, stop advertising after window.
+    if (!connected && !hasEverConnected && PAIRING_WINDOW_MS > 0 && millis() > PAIRING_WINDOW_MS) {
+        Serial.println("Pairing window expired without connection.");
+        Serial.println("Going to deep sleep. Press LEFT (GPIO26) to wake and retry pairing.");
+        enterDeepSleep();
+    }
+
     // Check for sleep timeout
     if (millis() - lastActivityTime > SLEEP_TIMEOUT_MS) {
         Serial.print("[");
@@ -166,7 +211,7 @@ void loop() {
                 lastActivityTime = millis();
                 
                 // Only send keys if BLE is connected
-                if (bleKeyboard.isConnected()) {
+                if (connected) {
                     bleKeyboard.press(buttons[i].key);
                     Serial.print("[");
                     Serial.print(millis());
@@ -181,7 +226,7 @@ void loop() {
             }
             // Button released
             else {
-                if (bleKeyboard.isConnected()) {
+                if (connected) {
                     bleKeyboard.release(buttons[i].key);
                     Serial.print("[");
                     Serial.print(millis());
@@ -204,7 +249,7 @@ void loop() {
         Serial.print(millis());
         Serial.print("] ");
         
-        if (bleKeyboard.isConnected()) {
+        if (connected) {
             Serial.print("BLE Connected - idle: ");
         } else {
             Serial.print("Waiting for BLE - idle: ");

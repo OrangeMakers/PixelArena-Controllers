@@ -60,6 +60,10 @@
     #define DEVICE_ID 3
 #endif
 
+// Randomize advertised BLE name with a short chip-ID suffix to reduce predictability.
+// Example: PixelArena-P1-7A (name stays within 15-character BLE limit)
+#define RANDOMIZE_BLE_NAME 1
+
 // ============================================================================
 // PIN DEFINITIONS - ESP32 D1 Mini (Wemos)
 // ============================================================================
@@ -88,6 +92,10 @@
 // Timeout: 10 minutes (production) - change to 30 seconds for testing if needed
 // #define SLEEP_TIMEOUT_MS (30 * 1000)  // 30 seconds for testing
 #define SLEEP_TIMEOUT_MS (10 * 60 * 1000)  // 10 minutes for production
+
+// Security hardening: If never connected after boot, stop advertising after this window.
+// Set to 0 to disable this behavior.
+#define PAIRING_WINDOW_MS (2 * 60 * 1000)  // 2 minutes
 
 // Wakeup configuration - Only GPIO26 is RTC GPIO on standard ESP32
 // EXT0 wakeup method is used for reliable single-pin wakeup
