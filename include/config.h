@@ -41,7 +41,7 @@
 // Uncomment ONE of these defines for Player controllers, or leave all commented for Game Master
 // ============================================================================
 // #define DEVICE_1  // Uncomment for Player 1 (WASD + 1)
-#define DEVICE_2  // Uncomment for Player 2 (TFGH + 2)
+// #define DEVICE_2  // Uncomment for Player 2 (TFGH + 2)
 // Default (nothing defined): Game Master (IJKL + 3)
 
 // ============================================================================
