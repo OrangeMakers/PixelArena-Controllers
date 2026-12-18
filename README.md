@@ -47,7 +47,7 @@ Each ESP32 D1 Mini uses 5 GPIO pins total:
 
 ## Key Mappings Overview - All 3 Controllers
 
-**All controllers use the SAME firmware!** Role is auto-detected at boot.
+Controller role is selected at compile time in `include/config.h`.
 
 ### Complete Pin and Key Assignment Table
 
@@ -82,11 +82,17 @@ Each ESP32 D1 Mini uses 5 GPIO pins total:
 
 ## Setup Instructions
 
-### 1. Upload Firmware (Same for All Controllers!)
+### 1. Select Controller Role (Compile Time)
 
-**The same firmware works for all controllers!** No need to edit any files.
+Edit `include/config.h` and choose exactly one role before each upload:
 
-Upload to all your ESP32 modules:
+- Uncomment `#define DEVICE_1` for Player 1
+- Uncomment `#define DEVICE_2` for Player 2
+- Leave both commented for Game Master (default)
+
+### 2. Build and Upload Firmware
+
+Upload to the ESP32 for the selected role:
 
 ```bash
 # Open project in PlatformIO
@@ -99,22 +105,7 @@ pio run --target upload
 pio device monitor
 ```
 
-### 2. Set Controller Role at Boot
-
-**Each ESP32 detects its role automatically based on button press during boot:**
-
-1. **For Player 1**: Press and hold **LEFT button** (GPIO18) while powering on
-2. **For Player 2**: Press and hold **RIGHT button** (GPIO23) while powering on  
-3. **For Game Master**: Power on **without pressing any button**
-
-Watch the serial monitor to confirm detected role:
-```
-=== ESP32 BLE Game Controller Boot ===
-Detecting controller role...
->>> PLAYER 1 DETECTED
-Device ID: 1
-BLE Name: PixelArena-P1
-```
+Repeat this step for each controller, changing `DEVICE_1` / `DEVICE_2` between uploads.
 
 ### 3. Connect to Your Device
 
@@ -184,8 +175,8 @@ In `config.h`, modify the sleep timeout:
 ```
      ESP32 D1 Mini (Left Side)
      
-GPIO26 ---[Button UP]--- GND
-GPIO18 ---[Button LEFT]--- GND
+GPIO26 ---[Button LEFT]--- GND
+GPIO18 ---[Button UP]--- GND
 GPIO19 ---[Button DOWN]--- GND
 GPIO23 ---[Button RIGHT]--- GND
 ```
@@ -280,6 +271,12 @@ Libraries are automatically installed by PlatformIO.
 - **Sleep Mode**: EXT0 wakeup on GPIO26 (RTC GPIO)
 - **Power Draw**: Active ~100mA, Sleep ~10µA
 
+## Security and Privacy Notes
+
+- This firmware behaves as a BLE keyboard and sends configured keystrokes to the currently focused app on a paired host.
+- The project source does not include Wi-Fi networking or telemetry/data-collection logic.
+- Keep unique BLE names per controller to avoid pairing confusion.
+
 ## Current Features Status
 
 - ✅ BLE HID keyboard emulation
@@ -302,7 +299,7 @@ Libraries are automatically installed by PlatformIO.
 
 ## License
 
-This project is provided as-is for educational and personal use.
+This project is licensed under the MIT License. See the `LICENSE` file.
 
 ## Support
 
